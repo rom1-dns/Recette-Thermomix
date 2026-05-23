@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fiche Recette Premium — ThermoCook</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,800;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #FAFAFB;
+      --bg-card: #FFFFFF;
+      --text-dark: #111827;
+      --text-muted: #6B7280;
+      --accent: #059669;
+      --accent-light: #E6F4EA;
+      --border: #E5E7EB;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+      --shadow-md: 0 10px 30px rgba(0,0,0,0.06);
+      --radius-lg: 16px;
+      --radius-sm: 8px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-main);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 80px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 800; color: var(--text-dark); text-decoration: none; }
+    .logo span { color: var(--accent); }
+    
+    .back-btn { background: var(--text-dark); color: white; padding: 10px 20px; border-radius: 30px; cursor: pointer; font-size: 0.9rem; font-weight: 600; text-decoration: none; transition: opacity 0.2s; }
+    .back-btn:hover { opacity: 0.9; }
+    
+    /* MODIF : Style du bouton de contact dans le header */
+    .contact-btn { background: transparent; color: var(--text-dark); border: 1px solid var(--border); padding: 10px 20px; border-radius: 30px; font-size: 0.9rem; font-weight: 600; text-decoration: none; transition: all 0.2s; }
+    .contact-btn:hover { background: var(--bg-main); border-color: var(--text-dark); }
+
+    #pageContent { flex: 1; }
+
+    .recette-banner-container { max-width: 1200px; margin: 32px auto 0; padding: 0 24px; }
+    .recette-hero { position: relative; border-radius: var(--radius-lg); overflow: hidden; height: 380px; display: flex; align-items: flex-end; padding: 40px; }
+    .hero-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+    .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(17, 24, 39, 0.9) 10%, rgba(17, 24, 39, 0.3) 100%); z-index: 2; }
+    .hero-content { position: relative; z-index: 3; color: white; width: 100%; }
+    .recette-hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 800; margin-bottom: 16px; letter-spacing: -0.02em; }
+    
+    .recette-badges { display: flex; gap: 10px; flex-wrap: wrap; }
+    .badge { background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(8px); color: white; padding: 8px 16px; border-radius: 30px; font-size: 0.85rem; font-weight: 500; }
+    .badge.accent-badge { background: var(--accent); }
+
+    .recette-main { max-width: 1200px; margin: 0 auto; padding: 40px 24px 80px; display: grid; grid-template-columns: 320px 1fr; gap: 40px; align-items: start; }
+    @media (max-width: 768px) { .recette-main { grid-template-columns: 1fr; } .recette-hero { height: 280px; padding: 20px; } }
+
+    .ingredients-card { background: var(--bg-card); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); position: sticky; top: 110px; }
+    .card-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 16px; }
+    
+    .portions-selector { display: flex; align-items: center; justify-content: space-between; background: var(--bg-main); padding: 10px 14px; border-radius: var(--radius-sm); margin-bottom: 20px; border: 1px solid var(--border); }
+    .portions-label { font-size: 0.9rem; color: var(--text-muted); font-weight: 500; }
+    .portions-controls { display: flex; align-items: center; gap: 12px; }
+    .portions-btn { background: var(--text-dark); color: white; border: none; width: 28px; height: 28px; border-radius: 50%; font-size: 1.1rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+    .portions-btn:hover { background: var(--accent); }
+    .portions-count { font-size: 1.1rem; font-weight: 700; min-width: 20px; text-align: center; }
+
+    .ingredient-list { list-style: none; }
+    .ingredient-list li { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+    .ing-name { color: var(--text-dark); }
+    .ing-qty { font-weight: 600; color: var(--accent); }
+
+    .section-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 24px; }
+    .etape { display: flex; gap: 20px; margin-bottom: 24px; }
+    .etape-num { flex: 0 0 40px; height: 40px; background: var(--text-dark); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+    .etape-content { background: white; border-radius: var(--radius-lg); padding: 24px; flex: 1; border: 1px solid var(--border); box-shadow: var(--shadow-sm); line-height: 1.6; }
+    .etape-thermomix { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-light); color: var(--accent); font-size: 0.8rem; padding: 4px 12px; border-radius: 30px; margin-bottom: 12px; font-weight: 600; }
+
+    .conseils-card { background: linear-gradient(135deg, #FFFFFF, #F4FBF7); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; margin-top: 40px; }
+    .conseils-card h3 { font-size: 1.15rem; margin-bottom: 16px; }
+    .conseils-card ul { list-style: none; }
+    .conseils-card ul li { padding: 8px 0; font-size: 0.95rem; color: var(--text-muted); display: flex; gap: 10px; }
+    .conseils-card ul li::before { content: "✓"; color: var(--accent); font-weight: bold; }
+
+    .fav-recette-btn { display: flex; align-items: center; gap: 8px; background: white; border: 1px solid var(--border); border-radius: 30px; padding: 12px 24px; cursor: pointer; font-family: inherit; font-size: 0.95rem; font-weight: 600; margin-top: 20px; width: 100%; justify-content: center; }
+    .fav-recette-btn.active { background: #EF4444; border-color: #EF4444; color: white; }
+    .not-found { text-align: center; padding: 100px 20px; color: var(--text-muted); }
+
+    .comments-section { margin-top: 48px; background: white; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 32px; box-shadow: var(--shadow-sm); }
+    .comment-form { display: flex; flex-direction: column; gap: 16px; margin-bottom: 32px; padding-bottom: 32px; border-bottom: 1px solid var(--border); }
+    .form-row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .form-group { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 8px; }
+    .form-group label { font-size: 0.9rem; font-weight: 600; color: var(--text-dark); }
+    .form-group input, .form-group textarea { font-family: inherit; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.95rem; outline: none; transition: border-color 0.2s; }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--accent); }
+    
+    .star-rating { display: flex; gap: 4px; font-size: 1.5rem; cursor: pointer; }
+    .star-rating span { color: #E5E7EB; transition: color 0.1s; }
+    .star-rating span.active { color: #FBBF24; }
+
+    .submit-comment-btn { align-self: flex-start; background: var(--accent); color: white; border: none; padding: 12px 24px; border-radius: 30px; font-weight: 600; cursor: pointer; font-size: 0.95rem; transition: background 0.2s; }
+    .submit-comment-btn:hover { background: #047857; }
+
+    .comments-list { display: flex; flex-direction: column; gap: 20px; }
+    .comment-item { background: var(--bg-main); padding: 20px; border-radius: var(--radius-lg); border: 1px solid var(--border); }
+    .comment-header { display: flex; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
+    .comment-author { font-weight: 700; font-size: 0.95rem; }
+    .comment-stars { color: #FBBF24; font-size: 0.9rem; }
+    .comment-text { color: #374151; font-size: 0.95rem; line-height: 1.5; white-space: pre-line; }
+    .no-comments { color: var(--text-muted); text-align: center; font-style: italic; font-size: 0.95rem; }
+
+    /* MODIF : Style du pied de page (Footer) */
+    footer {
+      background: white;
+      border-top: 1px solid var(--border);
+      padding: 24px 40px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 640px) {
+      footer { flex-direction: column; text-align: center; padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo"><span>Accueil</span></a>
+    <div class="header-right">
+      <a href="mailto:romain.dns2005@gmail.com" class="contact-btn">Contact</a>
+      <a href="index.html" class="back-btn">← Retour</a>
+    </div>
+  </header>
+
+  <div id="pageContent"></div>
+
+  <footer>
+    <span>&copy; 2026 ThermoCook. Tous droits réservés.</span>
+    <span>Une question ? <a href="mailto:romain.dns2005@gmail.com">Contactez-moi</a></span>
+  </footer>
+
+  <script>
+    const imagesDB = {
+      "tarte-citron-meringuee": "https://images.unsplash.com/photo-1519869325930-281384150729?auto=format&fit=crop&w=1200&q=80",
+      "crepes-classiques": "https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=1200&q=80",
+      "gaufres-bruxelles": "https://images.unsplash.com/photo-1562376502-6f769499c886?auto=format&fit=crop&w=1200&q=80",
+      "poulet-curry-coco": "https://images.unsplash.com/photo-1543339308-43e59d6b73a6?auto=format&fit=crop&w=1200&q=80",
+      "fondant-chocolat": "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=1200&q=80",
+      "gateau-chocolat-tradition": "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1200&q=80",
+      "moelleux-coeur-coulant": "https://images.unsplash.com/photo-1602351447937-745cb720612f?auto=format&fit=crop&w=1200&q=80",
+      "gateau-yaourt-moelleux": "https://images.unsplash.com/photo-1588195538326-c5b1e9f80a1b?auto=format&fit=crop&w=1200&q=80",
+      "veloute-potimarron": "https://images.unsplash.com/photo-1547592165-e1d17f16754a?auto=format&fit=crop&w=1200&q=80"
+    };
+
+    const recettesDB = {
+      "tarte-citron-meringuee": {
+        titre: "Tarte Meringuée au Citron Émulsionné",
+        categorie: "Pâtisserie", temps: "1h10", difficulte: "Avancé", portionsBase: 6,
+        ingredients: [
+          { nom: "Pâte sablée ( Farine )", qte: 250, unite: "g" }, { nom: "Beurre en morceaux", qte: 125, unite: "g" },
+          { nom: "Jus de citron frais", qte: 150, unite: "g" }, { nom: "Sucre en poudre", qte: 150, unite: "g" },
+          { nom: "Œufs entiers (pour le lemon curd)", qte: 3, unite: "" }, { nom: "Blancs d'œufs (meringue)", qte: 4, unite: "" },
+          { nom: "Sucre glace (meringue)", qte: 200, unite: "g" }
+        ],
+        etapes: [
+          { thermomix: "Mode Pétrin / 2 min", texte: "Mettre la farine, le beurre, 50g de sucre et un filet d'eau dans le bol. Pétrir. Étaler la pâte et cuire à blanc 20 min à 180°C." },
+          { thermomix: "Vit. 4 / 90°C / 8 min", texte: "Insérer le fouet. Ajouter le jus de citron, 150g de sucre, et 3 œufs. Cuire pour épaissir la crème citron." },
+          { thermomix: "Fouet / Vit. 3.5 / 70°C / 5 min", texte: "Laver le bol. Mettre les 4 blancs d'œufs et le sucre glace. Monter la meringue suisse à température régulée." },
+          { thermomix: "Montage final", texte: "Verser la crème sur le fond de tarte, pocher la meringue par-dessus et dorer au chalumeau." }
+        ],
+        conseils: ["Laissez refroidir la crème au citron avant de pocher la meringue."]
+      },
+      "crepes-classiques": {
+        titre: "Pâte à Crêpes Sans Grumeaux Tempérée",
+        categorie: "Pâtisserie", temps: "10 min", difficulte: "Facile", portionsBase: 4,
+        ingredients: [
+          { nom: "Farine de blé", qte: 250, unite: "g" }, { nom: "Œufs", qte: 4, unite: "" },
+          { nom: "Lait demi-écrémé", qte: 500, unite: "g" }, { nom: "Beurre fondu", qte: 50, unite: "g" },
+          { nom: "Sucre vanillé", qte: 1, unite: "sachet" }
+        ],
+        etapes: [
+          { thermomix: "Vitesse 6 / 40 sec", texte: "Mettre tous les ingrédients dans le bol (le lait en premier pour éviter que la farine colle au fond). Mixer vigoureusement." },
+          { thermomix: "Vitesse 2 / 10 sec", texte: "Ajouter le beurre fondu et mélanger doucement. Cuire dans une poêle bien chaude." }
+        ],
+        conseils: ["Si vous le pouvez, laissez reposer la pâte 30 minutes, les crêpes seront plus moelleuses."]
+      },
+      "gaufres-bruxelles": {
+        titre: "Gaufres Légères Croustillantes",
+        categorie: "Pâtisserie", temps: "20 min", difficulte: "Facile", portionsBase: 4,
+        ingredients: [
+          { nom: "Farine", qte: 300, unite: "g" }, { nom: "Blancs d'œufs", qte: 3, unite: "" },
+          { nom: "Jaunes d'œufs", qte: 3, unite: "" }, { nom: "Lait", qte: 400, unite: "g" },
+          { nom: "Beurre doux", qte: 100, unite: "g" }, { nom: "Sucre", qte: 30, unite: "g" }
+        ],
+        etapes: [
+          { thermomix: "Fouet / Vit. 3.5 / 3 min", texte: "Dans un bol parfaitement propre, monter les blancs en neige fermes avec une pincée de sel. Réserver." },
+          { thermomix: "Vit. 5 / 30 sec", texte: "Enlever le fouet. Mettre la farine, le sucre, les jaunes, le lait et le beurre fondu. Mixer." },
+          { thermomix: "Sens Inverse / Vit. 1.5 / 20 sec", texte: "Ajouter les blancs en neige réservés et mélanger délicatement au robot sans les casser." }
+        ],
+        conseils: ["Cuisez dans un gaufrier très chaud pour obtenir un contraste croustillant unique."]
+      },
+      "poulet-curry-coco": {
+        titre: "Poulet au Curry & Lait de Coco",
+        categorie: "Cuisine", temps: "30 min", difficulte: "Facile", portionsBase: 4,
+        ingredients: [
+          { nom: "Blancs de poulet en dés", qte: 600, unite: "g" }, { nom: "Lait de coco", qte: 400, unite: "g" },
+          { nom: "Oignon coupé en deux", qte: 1, unite: "" }, { nom: "Huile d'olive", qte: 20, unite: "g" },
+          { nom: "Curry en poudre", qte: 2, unite: "c. à café" }, { nom: "Poivron rouge émincé", qte: 1, unite: "" }
+        ],
+        etapes: [
+          { thermomix: "Vitesse 5 / 5 sec", texte: "Hacher l'oignon dans le bol de votre robot." },
+          { thermomix: "120°C / Vit. 1 / 3 min", texte: "Ajouter l'huile d'olive et faire rissolar l'oignon." },
+          { thermomix: "100°C / Sens Inverse / Vit. Cuillère / 15 min", texte: "Ajouter les dés de poulet, le poivron rouge, le curry et le lait de coco. Lancer la cuisson douce." }
+        ],
+        conseils: ["Servez accompagné d'un riz basmati cuit dans le panier de cuisson."]
+      },
+      "fondant-chocolat": {
+        titre: "Vrai Fondant Intense au Chocolat Noir",
+        categorie: "Pâtisserie", temps: "25 min", difficulte: "Facile", portionsBase: 6,
+        ingredients: [
+          { nom: "Chocolat noir 70%", qte: 200, unite: "g" }, { nom: "Beurre doux", qte: 150, unite: "g" },
+          { nom: "Œufs entiers", qte: 4, unite: "" }, { nom: "Sucre", qte: 100, unite: "g" },
+          { nom: "Farine de blé", qte: 50, unite: "g" }
+        ],
+        etapes: [
+          { thermomix: "50°C / Vit. 2 / 4 min", texte: "Faire fondre le chocolat en morceaux et le beurre directement dans le bol." },
+          { thermomix: "Vitesse 4 / 30 sec", texte: "Ajouter le sucre et les œufs. Mixer pour obtenir un ruban homogène." },
+          { thermomix: "Vitesse 3 / 15 sec", texte: "Ajouter la farine, mélanger brièvement. Enfourner 12 min à 190°C." }
+        ],
+        conseils: ["Sortez-le du four alors que le centre bouge encore un peu."]
+      },
+      "gateau-chocolat-tradition": {
+        titre: "Gâteau au Chocolat Moelleux Tradition",
+        categorie: "Pâtisserie", temps: "45 min", difficulte: "Facile", portionsBase: 6,
+        ingredients: [
+          { nom: "Chocolat à pâtisser", qte: 200, unite: "g" }, { nom: "Beurre", qte: 100, unite: "g" },
+          { nom: "Sucre en poudre", qte: 120, unite: "g" }, { nom: "Farine", qte: 80, unite: "g" },
+          { nom: "Œufs (blancs/jaunes séparés)", qte: 4, unite: "" }
+        ],
+        etapes: [
+          { thermomix: "Fouet / Vit. 3.5 / 4 min", texte: "Monter les blancs en neige dans le bol propre. Réserver dans un saladier." },
+          { thermomix: "60°C / Vit. 2 / 3 min", texte: "Retirer le fouet. Fondre le chocolat et le beurre." },
+          { thermomix: "Vitesse 4 / 30 sec", texte: "Ajouter les jaunes d'œufs, le sucre et la farine. Mélanger le tout, puis incorporer délicatement aux blancs manuellement." }
+        ],
+        conseils: ["Faites cuire 25 minutes à 180°C pour garder un cœur très tendre."]
+      },
+      "moelleux-coeur-coulant": {
+        titre: "Moelleux Cœur Coulant Express",
+        categorie: "Pâtisserie", temps: "15 min", difficulte: "Moyen", portionsBase: 2,
+        ingredients: [
+          { nom: "Chocolat noir", qte: 100, unite: "g" }, { nom: "Beurre", qte: 80, unite: "g" },
+          { nom: "Œufs", qte: 2, unite: "" }, { nom: "Sucre", qte: 50, unite: "g" },
+          { nom: "Farine", qte: 30, unite: "g" }
+        ],
+        etapes: [
+          { thermomix: "50°C / Vit. 2 / 3 min", texte: "Fondre ensemble le beurre et le chocolat coupé en carrés." },
+          { thermomix: "Vitesse 4 / 20 sec", texte: "Ajouter les œufs, le sucre, la farine. Mixer rapidement et verser dans des ramequins individuels. Cuire 8 min à 210°C." }
+        ],
+        conseils: ["Dégustez chaud dès la sortie du four pour l'effet coulant."]
+      },
+      "gateau-yaourt-moelleux": {
+        titre: "Gâteau au Yaourt Vanillé Aérien",
+        categorie: "Pâtisserie", temps: "40 min", difficulte: "Facile", portionsBase: 6,
+        ingredients: [
+          { nom: "Yaourt nature", qte: 1, unite: "pot" }, { nom: "Farine (3 pots)", qte: 240, unite: "g" },
+          { nom: "Sucre (2 pots)", qte: 150, unite: "g" }, { nom: "Huile de tournesol", qte: 0.5, unite: "pot" },
+          { nom: "Œufs entiers", qte: 3, unite: "" }, { nom: "Levure chimique", qte: 1, unite: "sachet" }
+        ],
+        etapes: [
+          { thermomix: "Vitesse 5 / 30 sec", texte: "Mettre le yaourt, les œufs, le sucre et l'huile dans le bol. Mixer." },
+          { thermomix: "Vitesse 4 / 20 sec", texte: "Ajouter la farine et la levure chimique. Mixer pour obtenir une pâte lisse sans bulles." }
+        ],
+        conseils: ["Parfumez avec un zeste de citron râpé directement dans le bol."]
+      },
+      "veloute-potimarron": {
+        titre: "Velouté de Potimarron Onctueux",
+        categorie: "Cuisine", temps: "35 min", difficulte: "Facile", portionsBase: 4,
+        ingredients: [
+          { nom: "Chair de potimarron", qte: 700, unite: "g" }, { nom: "Eau", qte: 400, unite: "g" },
+          { nom: "Crème fraîche épaisse", qte: 50, unite: "g" }, { nom: "Bouillon de volaille", qte: 1, unite: "cube" },
+          { nom: "Pincée de muscade", qte: 1, unite: "" }
+        ],
+        etapes: [
+          { thermomix: "100°C / Vit. 1 / 25 min", texte: "Mettre les cubes de potimarron, l'eau et le cube de bouillon dans le bol. Lancer la cuisson complète." },
+          { thermomix: "Vit. 10 / 1 min (Progressif)", texte: "Ajouter la crème et la muscade. Mixer progressivement de la vitesse 5 à 10 pour une texture ultra veloutée." }
+        ],
+        conseils: ["Ajoutez quelques éclats de châtaignes grillées au moment de servir."]
+      }
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const id = urlParams.get('id');
+    const recette = recettesDB[id];
+    let favoris = JSON.parse(localStorage.getItem("thermoFavoris")) || [];
+    
+    let currentPortions = recette ? recette.portionsBase : 4;
+    let selectedRating = 5;
+
+    if (!recette) {
+      document.getElementById("pageContent").innerHTML = `
+        <div class="not-found">
+          <h2>Recette Introuvable</h2>
+          <p>Le lien suivi est incorrect ou la recette a été renommée.</p>
+        </div>`;
+    } else {
+      const isFav = favoris.includes(id);
+      const imgUrl = imagesDB[id] || "https://images.unsplash.com/photo-1495521821757-a1efb6729352?auto=format&fit=crop&w=1200&q=80";
+      
+      document.getElementById("pageContent").innerHTML = `
+        <div class="recette-banner-container">
+          <div class="recette-hero">
+            <img src="${imgUrl}" class="hero-bg-img" alt="${recette.titre}">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+              <h1>${recette.titre}</h1>
+              <div class="recette-badges">
+                <span class="badge accent-badge">${recette.categorie}</span>
+                <span class="badge">⏱️ ${recette.temps}</span>
+                <span class="badge">📊 ${recette.difficulte}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="recette-main">
+          <div class="ingredients-card">
+            <h3 class="card-title">Ingrédients</h3>
+            
+            <div class="portions-selector">
+              <span class="portions-label">Portions</span>
+              <div class="portions-controls">
+                <button class="portions-btn" onclick="adjustPortions(-1)">−</button>
+                <span class="portions-count" id="portionsDisplay">${currentPortions}</span>
+                <button class="portions-btn" onclick="adjustPortions(1)">+</button>
+              </div>
+            </div>
+
+            <ul class="ingredient-list" id="ingredientsContainer"></ul>
+            
+            <button id="favBtn" class="fav-recette-btn ${isFav ? 'active' : ''}" onclick="toggleFav()">
+              ${isFav ? '❤️ Retirer des favoris' : '🤍 Ajouter aux favoris'}
+            </button>
+          </div>
+
+          <div class="etapes-section">
+            <h3 class="section-title">Étapes de Préparation</h3>
+            ${recette.etapes.map((e, index) => `
+              <div class="etape">
+                <div class="etape-num">${index + 1}</div>
+                <div class="etape-content">
+                  ${e.thermomix ? `<div class="etape-thermomix">⚙️ Réglage : ${e.thermomix}</div>` : ""}
+                  <p>${e.texte}</p>
+                </div>
+              </div>
+            `).join("")}
+
+            <div class="conseils-card">
+              <h3>💡 Astuce de l'Atelier</h3>
+              <ul>
+                ${recette.conseils.map(c => `<li>${c}</li>`).join("")}
+              </ul>
+            </div>
+
+            <div class="comments-section">
+              <h3 class="section-title" style="margin-bottom:16px;">Avis & Commentaires</h3>
+              
+              <div class="comment-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="commentAuthor">Votre nom ou pseudo</label>
+                    <input type="text" id="commentAuthor" placeholder="Ex: MarieCooking" required>
+                  </div>
+                  <div class="form-group">
+                    <label>Votre note</label>
+                    <div class="star-rating" id="starRatingContainer">
+                      <span onclick="setFormRating(1)">★</span>
+                      <span onclick="setFormRating(2)">★</span>
+                      <span onclick="setFormRating(3)">★</span>
+                      <span onclick="setFormRating(4)">★</span>
+                      <span onclick="setFormRating(5)">★</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="commentText">Votre commentaire</label>
+                  <textarea id="commentText" rows="3" placeholder="Qu'avez-vous pensé de cette recette ?" required></textarea>
+                </div>
+                <button class="submit-comment-btn" onclick="submitComment()">Partager mon avis</button>
+              </div>
+
+              <div class="comments-list" id="commentsListContainer"></div>
+            </div>
+
+          </div>
+        </div>
+      `;
+      
+      updateIngredients();
+      setFormRating(5);
+      renderComments();
+    }
+
+    function updateIngredients() {
+      const container = document.getElementById("ingredientsContainer");
+      const ratio = currentPortions / recette.portionsBase;
+      
+      container.innerHTML = recette.ingredients.map(ing => {
+        const calculQte = ing.qte * ratio;
+        const finalQte = calculQte % 1 === 0 ? calculQte : Math.round(calculQte * 10) / 10;
+        return `
+          <li>
+            <span class="ing-name">${ing.nom}</span>
+            <span class="ing-qty">${finalQte} ${ing.unite}</span>
+          </li>
+        `;
+      }).join("");
+    }
+
+    function adjustPortions(change) {
+      currentPortions = Math.max(1, currentPortions + change);
+      document.getElementById("portionsDisplay").textContent = currentPortions;
+      updateIngredients();
+    }
+
+    function setFormRating(rating) {
+      selectedRating = rating;
+      const stars = document.querySelectorAll("#starRatingContainer span");
+      stars.forEach((star, idx) => {
+        if (idx < rating) {
+          star.classList.add("active");
+        } else {
+          star.classList.remove("active");
+        }
+      });
+    }
+
+    function submitComment() {
+      const authorInput = document.getElementById("commentAuthor");
+      const textInput = document.getElementById("commentText");
+
+      const pseudo = authorInput.value.trim();
+      const texte = textInput.value.trim();
+
+      if (!pseudo || !texte) {
+        alert("Veuillez remplir votre nom et écrire un avis avant d'envoyer.");
+        return;
+      }
+
+      let allComments = JSON.parse(localStorage.getItem("thermoCommentaires")) || {};
+      
+      if (!allComments[id]) {
+        allComments[id] = [];
+      }
+
+      const newComment = {
+        auteur: pseudo,
+        note: selectedRating,
+        message: texte
+      };
+
+      allComments[id].unshift(newComment);
+      localStorage.setItem("thermoCommentaires", JSON.stringify(allComments));
+
+      authorInput.value = "";
+      textInput.value = "";
+      setFormRating(5);
+      renderComments();
+    }
+
+    function renderComments() {
+      const container = document.getElementById("commentsListContainer");
+      const allComments = JSON.parse(localStorage.getItem("thermoCommentaires")) || {};
+      const recetteComments = allComments[id] || [];
+
+      if (recetteComments.length === 0) {
+        container.innerHTML = `<p class="no-comments">Aucun avis pour le moment. Soyez le premier à laisser un commentaire !</p>`;
+        return;
+      }
+
+      container.innerHTML = recetteComments.map(c => {
+        const starsHtml = "★".repeat(c.note) + "☆".repeat(5 - c.note);
+        return `
+          <div class="comment-item">
+            <div class="comment-header">
+              <span class="comment-author">${escapeHtml(c.auteur)}</span>
+              <span class="comment-stars">${starsHtml}</span>
+            </div>
+            <p class="comment-text">${escapeHtml(c.message)}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+
+    function toggleFav() {
+      if (favoris.includes(id)) { favoris = favoris.filter(f => f !== id); } 
+      else { favoris.push(id); }
+      localStorage.setItem("thermoFavoris", JSON.stringify(favoris));
+      const btn = document.getElementById("favBtn");
+      if (favoris.includes(id)) {
+        btn.classList.add("active");
+        btn.innerHTML = "❤️ Retirer des favoris";
+      } else {
+        btn.classList.remove("active");
+        btn.innerHTML = "🤍 Ajouter aux favoris";
+      }
+    }
+  </script>
+</body>
+</html>

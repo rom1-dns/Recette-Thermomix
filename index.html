@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recette Thermomix</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,800;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #FAFAFB;
+      --bg-card: #FFFFFF;
+      --text-dark: #111827;
+      --text-muted: #6B7280;
+      --accent: #059669;
+      --accent-light: #E6F4EA;
+      --border: #E5E7EB;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+      --shadow-md: 0 10px 30px rgba(0,0,0,0.06);
+      --radius-lg: 16px;
+      --radius-sm: 8px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-main);
+      color: var(--text-dark);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 80px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+
+    .logo span { color: var(--accent); }
+
+    .header-badge {
+      background: var(--accent-light);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 30px;
+    }
+
+    /* MODIF : Style du bouton contact du Header */
+    .contact-btn {
+      background: transparent;
+      color: var(--text-dark);
+      border: 1px solid var(--border);
+      padding: 8px 18px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .contact-btn:hover {
+      background: var(--bg-main);
+      border-color: var(--text-dark);
+    }
+
+    .hero {
+      max-width: 1200px;
+      margin: 40px auto 20px;
+      padding: 0 24px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      color: var(--text-dark);
+      margin-bottom: 12px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .hero h1 em {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto 32px;
+    }
+
+    .search-wrap {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .search-bar {
+      display: flex;
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 6px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.3s ease;
+    }
+
+    .search-bar:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
+    }
+
+    .search-bar input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 12px 18px;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--text-dark);
+    }
+
+    .search-bar button {
+      background: var(--text-dark);
+      color: white;
+      border: none;
+      padding: 0 24px;
+      border-radius: calc(var(--radius-lg) - 4px);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: background 0.2s;
+    }
+
+    .search-bar button:hover { background: var(--accent); }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+      flex: 1;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .section-label {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .favoris-section { margin-bottom: 48px; }
+    .favoris-grid { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .favori-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-dark);
+      text-decoration: none;
+    }
+
+    .favori-chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .recettes-section { margin-top: 20px; }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 8px 20px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--text-dark);
+      border-color: var(--text-dark);
+      color: white;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .recettes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 32px;
+    }
+
+    .recette-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .recette-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .recette-image-wrapper {
+      height: 200px;
+      overflow: hidden;
+      background: #F3F4F6;
+      position: relative;
+    }
+
+    .recette-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .recette-card:hover .recette-img {
+      transform: scale(1.05);
+    }
+
+    .recette-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .recette-category {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
+
+    .recette-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      line-height: 1.4;
+      color: var(--text-dark);
+    }
+
+    .recette-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .recette-meta span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fav-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: white;
+      border: none;
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      font-size: 1.1rem;
+      z-index: 10;
+      transition: transform 0.2s;
+    }
+
+    .fav-btn:hover { transform: scale(1.1); }
+    .fav-btn.active { color: #EF4444; }
+
+    .no-results {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+      display: none;
+      grid-column: 1 / -1;
+    }
+
+    /* MODIF : Style du Footer global */
+    footer {
+      background: white;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 24px 40px;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      width: 100%;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 0 20px; }
+      main { padding: 24px 16px; }
+      footer { flex-direction: column; text-align: center; padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo"><span>Accueil</span></a>
+    <div class="header-right">
+      <a href="mailto:romain.dns2005@gmail.com" class="contact-btn">Contact</a>
+      <div class="header-badge">Recette 100% thermomix</div>
+    </div>
+  </header>
+
+  <div class="hero">
+    <h1>Cuisinez <em>Facilement</em></h1>
+    <p>Des fiches recettes exclusives, calibrées au gramme et à la seconde près pour votre Thermomix.</p>
+    
+    <div class="search-wrap">
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Rechercher citron, chocolat, poulet, crêpes...">
+        <button onclick="lancerRecherche()">Rechercher</button>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <div class="favoris-section" id="favSection" style="display:none;">
+      <div class="section-header">
+        <span class="section-label">Vos Favoris</span>
+        <div class="section-line"></div>
+      </div>
+      <div class="favoris-grid" id="favorisGrid"></div>
+    </div>
+
+    <div class="recettes-section">
+      <div class="section-header">
+        <span class="section-label">Toutes les Recettes</span>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="filters">
+        <button class="filter-btn active" onclick="filtrer('all', this)">Tout voir</button>
+        <button class="filter-btn" onclick="filtrer('Cuisine', this)">Salé & Plats</button>
+        <button class="filter-btn" onclick="filtrer('Pâtisserie', this)">Sucré & Desserts</button>
+      </div>
+
+      <div class="recettes-grid" id="recettesGrid"></div>
+      <div class="no-results" id="noResults">
+        <p>Aucune recette ne correspond à votre recherche.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span>&copy; 2026 ThermoCook — Créations Gourmandes Technologiques.</span>
+    <span>Une demande ? <a href="mailto:romain.dns2005@gmail.com">Contactez-moi</a></span>
+  </footer>
+
+  <script>
+    const imagesDB = {
+      "tarte-citron-meringuee": "https://images.unsplash.com/photo-1519869325930-281384150729?auto=format&fit=crop&w=600&q=80",
+      "crepes-classiques": "https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=600&q=80",
+      "gaufres-bruxelles": "https://images.unsplash.com/photo-1562376502-6f769499c886?auto=format&fit=crop&w=600&q=80",
+      "poulet-curry-coco": "https://images.unsplash.com/photo-1543339308-43e59d6b73a6?auto=format&fit=crop&w=600&q=80",
+      "fondant-chocolat": "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=600&q=80",
+      "gateau-chocolat-tradition": "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=600&q=80",
+      "moelleux-coeur-coulant": "https://images.unsplash.com/photo-1602351447937-745cb720612f?auto=format&fit=crop&w=600&q=80",
+      "gateau-yaourt-moelleux": "https://images.unsplash.com/photo-1588195538326-c5b1e9f80a1b?auto=format&fit=crop&w=600&q=80",
+      "veloute-potimarron": "https://images.unsplash.com/photo-1547592165-e1d17f16754a?auto=format&fit=crop&w=600&q=80"
+    };
+
+    const recettes = [
+      { id: "tarte-citron-meringuee", titre: "Tarte Meringuée au Citron Émulsionné", categorie: "Pâtisserie", temps: "1h10", difficulte: "Avancé" },
+      { id: "crepes-classiques", titre: "Pâte à Crêpes Sans Grumeaux Tempérée", categorie: "Pâtisserie", temps: "10 min", difficulte: "Facile" },
+      { id: "gaufres-bruxelles", titre: "Gaufres Légères Croustillantes (Blancs en Neige)", categorie: "Pâtisserie", temps: "20 min", difficulte: "Facile" },
+      { id: "poulet-curry-coco", titre: "Poulet au Curry & Lait de Coco Doux", categorie: "Cuisine", temps: "30 min", difficulte: "Facile" },
+      { id: "fondant-chocolat", titre: "Vrai Fondant Intense au Chocolat Noir", categorie: "Pâtisserie", temps: "25 min", difficulte: "Facile" },
+      { id: "gateau-chocolat-tradition", titre: "Gâteau au Chocolat Moelleux de Grand-Mère", categorie: "Pâtisserie", temps: "45 min", difficulte: "Facile" },
+      { id: "moelleux-coeur-coulant", titre: "Moelleux Cœur Coulant Express", categorie: "Pâtisserie", temps: "15 min", difficulte: "Moyen" },
+      { id: "gateau-yaourt-moelleux", titre: "Gâteau au Yaourt Vanillé Aérien", categorie: "Pâtisserie", temps: "40 min", difficulte: "Facile" },
+      { id: "veloute-potimarron", titre: "Velouté de Potimarron Onctueux", categorie: "Cuisine", temps: "35 min", difficulte: "Facile" }
+    ];
+
+    let favoris = JSON.parse(localStorage.getItem("thermoFavoris")) || [];
+    let filtreActif = "all";
+    let recherche = "";
+
+    function afficherRecettes() {
+      const grid = document.getElementById("recettesGrid");
+      const noRes = document.getElementById("noResults");
+      
+      const filtered = recettes.filter(r => {
+        const matchesCat = (filtreActif === "all" || r.categorie === filtreActif);
+        const matchesSearch = r.titre.toLowerCase().includes(recherche.toLowerCase()) || r.categorie.toLowerCase().includes(recherche.toLowerCase());
+        return matchesCat && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        noRes.style.display = "block";
+        return;
+      }
+      noRes.style.display = "none";
+
+      grid.innerHTML = filtered.map(r => {
+        const isFav = favoris.includes(r.id);
+        const imgUrl = imagesDB[r.id] || "https://images.unsplash.com/photo-1495521821757-a1efb6729352?auto=format&fit=crop&w=600&q=80";
+        return `
+          <div class="recette-card-container" style="position:relative;">
+            <button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFavori(event, '${r.id}')">
+              ${isFav ? '❤️' : '🤍'}
+            </button>
+            <a href="recette.html?id=${r.id}" class="recette-card">
+              <div class="recette-image-wrapper">
+                <img src="${imgUrl}" class="recette-img" alt="${r.titre}" loading="lazy">
+              </div>
+              <div class="recette-body">
+                <span class="recette-category">${r.categorie}</span>
+                <h3 class="recette-title">${r.titre}</h3>
+                <div class="recette-meta">
+                  <span>⏱️ ${r.temps}</span>
+                  <span>📊 ${r.difficulte}</span>
+                </div>
+              </div>
+            </a>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function afficherFavoris() {
+      const section = document.getElementById("favSection");
+      const grid = document.getElementById("favorisGrid");
+      if (favoris.length === 0) {
+        section.style.display = "none";
+        return;
+      }
+      section.style.display = "block";
+      grid.innerHTML = favoris.map(id => {
+        const r = recettes.find(x => x.id === id);
+        if (!r) return "";
+        return `<a href="recette.html?id=${r.id}" class="favori-chip">❤️ ${r.titre}</a>`;
+      }).join("");
+    }
+
+    function toggleFavori(e, id) {
+      e.preventDefault(); e.stopPropagation();
+      if (favoris.includes(id)) { favoris = favoris.filter(f => f !== id); } 
+      else { favoris.push(id); }
+      localStorage.setItem("thermoFavoris", JSON.stringify(favoris));
+      afficherRecettes(); afficherFavoris();
+    }
+
+    function fontionRechercheInstantanee() {
+      recherche = document.getElementById("searchInput").value.trim();
+      afficherRecettes();
+    }
+
+    function filtrer(cat, btn) {
+      filtreActif = cat;
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      afficherRecettes();
+    }
+
+    function lancerRecherche() { fontionRechercheInstantanee(); }
+    document.getElementById("searchInput").addEventListener("keydown", e => { if (e.key === "Enter") lancerRecherche(); });
+    document.getElementById("searchInput").addEventListener("input", () => fontionRechercheInstantanee());
+
+    window.onload = () => { afficherRecettes(); afficherFavoris(); };
+  </script>
+</body>
+</html>
